@@ -20,6 +20,8 @@ export function Add() {
 
   const [kind, setKind] = useState<Kind>(params.get('tipo') === 'in' ? 'in' : 'out')
   const [value, setValue] = useState('')
+  // mentre si scrive la nota c'è la tastiera del telefono: il tastierino dell'importo si nasconde
+  const [typing, setTyping] = useState(false)
   const [note, setNote] = useState('')
   const [cat, setCat] = useState('')
   const [date, setDate] = useState(today())
@@ -95,7 +97,16 @@ export function Add() {
         <span className="big num">{value || '0'} €</span>
         <label className="note">
           <span className="sr">Nota</span>
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={trip ? 'Cosa? (es. pizza)' : 'Nota (facoltativa)'} maxLength={60} />
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            onFocus={() => setTyping(true)}
+            onBlur={() => setTyping(false)}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            enterKeyHint="done"
+            placeholder={trip ? 'Cosa? (es. pizza)' : 'Nota (facoltativa)'}
+            maxLength={60}
+          />
         </label>
       </section>
 
@@ -142,7 +153,7 @@ export function Add() {
       </label>
 
       <div className="add-bottom">
-        <Keypad onKey={(k) => setValue((s) => pressKey(s, k))} />
+        {!typing && <Keypad onKey={(k) => setValue((s) => pressKey(s, k))} />}
         <button className="btn-main" onClick={save}>
           {trip ? 'Salva spesa del viaggio' : editing ? 'Salva modifiche' : kind === 'out' ? 'Salva spesa' : 'Salva entrata'}
         </button>

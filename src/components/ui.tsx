@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { Plus, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
@@ -71,9 +72,17 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
+    // la pagina sotto resta ferma mentre il foglio è aperto
+    const html = document.documentElement
+    const prev = html.style.overflow
+    html.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', k)
+      html.style.overflow = prev
+    }
   }, [onClose])
-  return (
+  // il foglio va direttamente nel body: così resta sempre attaccato al fondo dello schermo
+  return createPortal(
     <div className="sheet-bg" onClick={onClose}>
       <div className="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
@@ -84,7 +93,8 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

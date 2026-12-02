@@ -102,7 +102,8 @@ svg {
   margin: 0 auto;
 }
 .route {
-  animation: in 0.35s var(--ease) both;
+  /* "backwards" e non "both": un'animazione rimasta attiva con transform sposterebbe i fogli dal basso a metà pagina */
+  animation: in 0.35s var(--ease) backwards;
 }
 @keyframes in {
   from {
@@ -734,6 +735,7 @@ svg {
   min-width: 0;
 }
 .field input,
+.field select,
 .input {
   width: 100%;
   height: 50px;
@@ -781,17 +783,18 @@ svg {
   }
 }
 .sheet {
+  overscroll-behavior: contain;
   width: min(520px, 100%);
   max-height: 92dvh;
   overflow-y: auto;
-  padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+  padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
   border: 2px solid var(--ink);
   border-bottom: 0;
   border-radius: 28px 28px 0 0;
   background: var(--bg);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 11px;
   animation: up 0.35s var(--ease) both;
 }
 @keyframes up {
@@ -799,6 +802,15 @@ svg {
     transform: translateY(40px);
     opacity: 0;
   }
+}
+.sheet > * {
+  flex-shrink: 0;
+}
+.sheet .key {
+  height: 50px;
+}
+.sheet .keypad {
+  gap: 8px;
 }
 .sheet-head {
   display: flex;
