@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { Plus, X } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { catOf, signed, type Tx } from '../lib/money'
 
@@ -81,10 +81,20 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       html.style.overflow = prev
     }
   }, [onClose])
+  // si chiude solo se il tocco nasce sullo sfondo: se il foglio cambia altezza a metà tocco
+  // (per esempio si apre la tastiera) il "clic" può cadere sullo sfondo senza volerlo
+  const downOnBg = useRef(false)
   // il foglio va direttamente nel body: così resta sempre attaccato al fondo dello schermo
   return createPortal(
-    <div className="sheet-bg" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
+    <div
+      className="sheet-bg"
+      onPointerDown={(e) => (downOnBg.current = e.target === e.currentTarget)}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && downOnBg.current) onClose()
+        downOnBg.current = false
+      }}
+    >
+      <div className="sheet" role="dialog" aria-label={title}>
         <div className="sheet-head">
           <h2>{title}</h2>
           <button className="icon-btn" onClick={onClose} aria-label="Chiudi">

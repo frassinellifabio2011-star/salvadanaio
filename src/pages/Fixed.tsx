@@ -68,8 +68,6 @@ function FixedForm({ rec, onClose }: { rec?: Recurring; onClose: () => void }) {
   const [value, setValue] = useState(rec ? (rec.amount / 100).toFixed(2).replace('.', ',') : '')
   const [cat, setCat] = useState(rec?.cat ?? (kind === 'out' ? 'abbonamenti' : 'paghetta'))
   const [day, setDay] = useState(String(rec?.day ?? Math.min(28, new Date().getDate())))
-  // mentre si scrive il nome c'è la tastiera del telefono: il tastierino dell'importo si nasconde
-  const [typing, setTyping] = useState(false)
   const cats = catsFor(kind)
   const chosen = cats.some((c) => c.id === cat) ? cat : cats[0].id
 
@@ -96,8 +94,6 @@ function FixedForm({ rec, onClose }: { rec?: Recurring; onClose: () => void }) {
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          onFocus={() => setTyping(true)}
-          onBlur={() => setTyping(false)}
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
           enterKeyHint="done"
           placeholder={kind === 'out' ? 'es. Netflix' : 'es. Paghetta'}
@@ -126,7 +122,7 @@ function FixedForm({ rec, onClose }: { rec?: Recurring; onClose: () => void }) {
           </button>
         ))}
       </div>
-      {!typing && <Keypad onKey={(k) => setValue((s) => pressKey(s, k))} />}
+      <Keypad onKey={(k) => setValue((s) => pressKey(s, k))} />
       <div className="row gap">
         <button className="btn-main grow" onClick={save}>
           Salva

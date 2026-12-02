@@ -98,11 +98,19 @@ await step('Il mese: risparmio e categorie', async () => {
 await step('Spesa fissa: si segna da sola', async () => {
   await go('/fisse')
   await page.click('button:has-text("+ Nuova")')
+  // un tocco vero sulla casella del nome (anche per le entrate) non deve chiudere il foglio
+  await page.click('.sheet .switch button:has-text("Entrata")')
+  await page.tap('.sheet input[placeholder^="es. Paghetta"]')
+  await page.waitForTimeout(400)
+  if (!(await page.locator('.sheet').count())) throw new Error('il foglio si è chiuso toccando il nome')
+  await page.click('.sheet .switch button:has-text("Spesa")')
   await page.fill('.sheet input[placeholder^="es. Netflix"]', 'Netflix')
-  // mentre scrivo il nome il tastierino si nasconde, così il foglio non salta
-  if (await page.locator('.sheet .keypad').count()) throw new Error('tastierino visibile mentre scrivo il nome')
-  await page.press('.sheet input[placeholder^="es. Netflix"]', 'Enter')
-  await page.waitForSelector('.sheet .keypad')
+  // con un tocco vero sul nome i pulsanti non devono spostarsi
+  const before = await page.locator('.sheet .switch').boundingBox()
+  await page.tap('.sheet input[placeholder^="es. Netflix"]')
+  await page.waitForTimeout(300)
+  const after = await page.locator('.sheet .switch').boundingBox()
+  if (Math.abs(before.y - after.y) > 1) throw new Error(`il foglio si è spostato: ${before.y} → ${after.y}`)
   await page.selectOption('.sheet .field-row select', '1')
   await page.waitForTimeout(500)
   const top = await page.locator('.sheet').evaluate((el) => el.getBoundingClientRect().bottom)
